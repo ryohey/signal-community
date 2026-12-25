@@ -1,6 +1,5 @@
 import { SignInError, type SignInProvider } from "@signal-app/api"
-import { UserRoundIcon } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { auth } from "@/lib/client"
 import { useLocalization } from "@/localize/useLocalization"
 import { Button } from "./ui/button"
@@ -18,7 +17,8 @@ const PROVIDERS = [
   "apple",
 ] as const satisfies readonly SignInProvider[]
 
-export function SignInDialog() {
+/** The child opens the dialog */
+export function SignInDialog({ children }: { children: ReactNode }) {
   const localized = useLocalization()
   const [error, setError] = useState<string | null>(null)
 
@@ -37,12 +37,7 @@ export function SignInDialog() {
 
   return (
     <Dialog onOpenChange={() => setError(null)}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="max-sm:size-9 max-sm:px-0">
-          <UserRoundIcon className="sm:hidden" />
-          <span className="max-sm:sr-only">{localized["sign-in"]}</span>
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent closeLabel={localized.close}>
         <DialogTitle>{localized["sign-in"]}</DialogTitle>
         <DialogDescription>{localized["sign-in-hint"]}</DialogDescription>

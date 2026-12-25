@@ -10,7 +10,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu"
 
@@ -26,7 +25,14 @@ export function Header() {
       >
         <Logo className="h-7" />
       </Link>
-      {account === null && <SignInDialog />}
+      {account === null && (
+        <SignInDialog>
+          <Button variant="ghost" className="max-sm:size-9 max-sm:px-0">
+            <UserRoundIcon className="sm:hidden" />
+            <span className="max-sm:sr-only">{localized["sign-in"]}</span>
+          </Button>
+        </SignInDialog>
+      )}
       {account && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -49,9 +55,12 @@ export function Header() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {account.name !== null && (
-              <DropdownMenuLabel>{account.name}</DropdownMenuLabel>
-            )}
+            <DropdownMenuItem asChild>
+              <Link href={`/users/${account.id}`}>{localized.profile}</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/profile">{localized["edit-profile"]}</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => auth.signOut()}>
               {localized["sign-out"]}
             </DropdownMenuItem>

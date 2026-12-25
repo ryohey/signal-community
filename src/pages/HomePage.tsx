@@ -1,9 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { Link } from "wouter"
+import { AuthorLink } from "@/components/AuthorLink"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
-import { SongRow } from "@/components/SongRow"
+import { SongList } from "@/components/SongList"
 import { Button } from "@/components/ui/button"
 import { type Song, songsQuery } from "@/lib/queries"
 import { useLocalization } from "@/localize/useLocalization"
@@ -40,21 +41,12 @@ export function HomePage() {
       <h1 className="mt-12 mb-3 font-semibold text-xl">
         {localized["recent-songs"]}
       </h1>
-      <ul>
-        {songs.map((song) => (
-          <SongRow key={song.id} song={song} queue={songs} />
-        ))}
-      </ul>
-      {hasNextPage && (
-        <Button
-          variant="outline"
-          className="mt-6"
-          disabled={isFetching}
-          onClick={() => fetchNextPage()}
-        >
-          {localized["load-more"]}
-        </Button>
-      )}
+      <SongList
+        songs={songs}
+        hasNextPage={hasNextPage}
+        isFetching={isFetching}
+        fetchNextPage={fetchNextPage}
+      />
     </>
   )
 }
@@ -74,17 +66,15 @@ function NewestSong({ song, queue }: { song: Song; queue: readonly Song[] }) {
           queue={queue}
           className="size-14 bg-primary text-primary-foreground hover:bg-primary/90"
         />
-        <Link
-          href={`/songs/${song.id}`}
-          className="min-w-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="block truncate font-semibold text-2xl tracking-tight">
+        <div className="min-w-0">
+          <Link
+            href={`/songs/${song.id}`}
+            className="block w-fit max-w-full truncate rounded-sm font-semibold text-2xl tracking-tight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {song.name || localized["untitled-song"]}
-          </span>
-          <span className="block truncate text-muted-foreground">
-            {song.author.name}
-          </span>
-        </Link>
+          </Link>
+          <AuthorLink song={song} />
+        </div>
       </div>
     </div>
   )

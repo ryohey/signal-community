@@ -39,6 +39,46 @@ export const songsQuery = infiniteQueryOptions({
   getNextPageParam: (page) => page.nextCursor,
 })
 
+export const userSongsQuery = (userId: string) =>
+  infiniteQueryOptions({
+    queryKey: ["songs", "of-user", userId],
+    queryFn: async ({ pageParam }) => {
+      const res = await api.users[":id"].songs.$get({
+        param: { id: userId },
+        query: pageParam === null ? {} : { cursor: pageParam },
+      })
+      if (!res.ok) {
+        throw new ApiError(res.status)
+      }
+      return res.json()
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  })
+
+export const userQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["users", id],
+    queryFn: async () => {
+      const res = await api.users[":id"].$get({ param: { id } })
+      if (!res.ok) {
+        throw new ApiError(res.status)
+      }
+      return res.json()
+    },
+  })
+
+export const saveProfile = async (json: { name: string; bio: string }) => {
+  const res = await api.profile.$put({ json })
+  if (!res.ok) {
+    throw new ApiError(res.status)
+  }
+  const user = await res.json()
+  queryClient.setQueryData(userQuery(user.id).queryKey, user)
+  // The songs show the name too
+  void queryClient.invalidateQueries({ queryKey: ["songs"] })
+}
+
 export const songQuery = (id: string) =>
   queryOptions({
     queryKey: ["songs", "one", id],
