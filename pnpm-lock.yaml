@@ -1563,7 +1563,7 @@ packages:
     libc: [glibc]
 
   '@signal-app/api@file:web/vendor/signal-app-api-0.1.0.tgz':
-    resolution: {integrity: sha512-ZJH8AjBAn5l33IDD/LFObwrZi0HMw1u/SYrNdC+W79x+zRFYXgyYXknbeir3GW1oBgBE5Ds7USNIGPLxGV/75Q==, tarball: file:web/vendor/signal-app-api-0.1.0.tgz}
+    resolution: {integrity: sha512-7Dt8G802gJDPe8cccjVTr9RjVsgv1EspkeotKk6OkvcTCJkAZA1hJoYakIgHDicn4MNd88+cI68g8+IJxNfibg==, tarball: file:web/vendor/signal-app-api-0.1.0.tgz}
     version: 0.1.0
 
   '@tailwindcss/node@4.3.5':

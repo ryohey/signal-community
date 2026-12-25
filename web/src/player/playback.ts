@@ -1,9 +1,13 @@
 import { useSyncExternalStore } from "react"
+import { api } from "@/lib/client"
 import { midiQuery, queryClient, type Song } from "@/lib/queries"
 import { SongPlayer } from "./SongPlayer"
 
 const SOUND_FONT_URL =
   "https://cdn.jsdelivr.net/gh/ryohey/signal@4569a31/public/A320U.sf2"
+
+/** Skipping through a list does not count as playing the songs */
+const COUNTED_AFTER_MS = 5000
 
 const player = new SongPlayer({
   loadSoundFont: async () => {
@@ -25,6 +29,7 @@ export interface PlaybackState {
 let state: PlaybackState = { song: null, queue: [], status: "paused" }
 /** The song inside the player, which is not state.song while that one loads */
 let loadedSong: Song | null = null
+let countTimer: ReturnType<typeof setTimeout> | undefined
 const listeners = new Set<() => void>()
 
 const setState = (next: Partial<PlaybackState>) => {
@@ -55,6 +60,16 @@ export const getCurrentTime = () =>
 
 export const onSeeked = player.onSeeked
 
+const countPlayLater = (song: Song) => {
+  if (song.isPublic) {
+    countTimer = setTimeout(() => {
+      api.songs[":id"].plays
+        .$post({ param: { id: song.id } })
+        .catch((e) => console.error(e))
+    }, COUNTED_AFTER_MS)
+  }
+}
+
 /** Call it right in the handler of a click */
 export const playSong = async (
   song: Song,
@@ -63,6 +78,7 @@ export const playSong = async (
   player.unlock()
   player.pause()
   loadedSong = null
+  clearTimeout(countTimer)
   setState({ song, queue, status: "loading" })
   const isCurrent = () => state.song === song && state.status === "loading"
   try {
@@ -73,6 +89,7 @@ export const playSong = async (
     await player.playSong(midi)
     if (state.song === song && state.status === "playing") {
       loadedSong = song
+      countPlayLater(song)
       if (from > 0) {
         player.seek(from)
       }

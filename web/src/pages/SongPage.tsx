@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query"
 import { DownloadIcon, LinkIcon, PencilIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Link } from "wouter"
+import { AuthorLink } from "@/components/AuthorLink"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
 import { PlayCount } from "@/components/PlayCount"
 import { Button } from "@/components/ui/button"
 import { useAccount } from "@/lib/account"
 import { downloadFile } from "@/lib/downloadFile"
+import { getEditUrl } from "@/lib/editUrl"
 import { formatDate, formatDuration, toFileName } from "@/lib/format"
 import {
   ApiError,
@@ -84,7 +86,7 @@ function SongDetail({ song }: { song: Song }) {
           <h1 className="wrap-anywhere text-balance font-semibold text-3xl leading-tight tracking-tight sm:text-4xl">
             {name}
           </h1>
-          <p className="mt-1 text-muted-foreground">{song.author.name}</p>
+          <AuthorLink song={song} className="mt-1" />
         </div>
       </div>
       <div className="mt-8 rounded-xl bg-sunken p-4 sm:p-6">
@@ -100,7 +102,7 @@ function SongDetail({ song }: { song: Song }) {
       <div className="mt-8 flex flex-wrap gap-2">
         {account?.id === song.author.id && (
           <Button variant="outline" asChild>
-            <a href={`/edit?song=${encodeURIComponent(song.id)}`}>
+            <a href={getEditUrl(song)}>
               <PencilIcon />
               {localized.edit}
             </a>

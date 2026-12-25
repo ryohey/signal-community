@@ -25,22 +25,6 @@ export function DropdownMenuContent({
   )
 }
 
-export function DropdownMenuLabel({
-  className,
-  ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
-  return (
-    <DropdownMenuPrimitive.Label
-      data-slot="dropdown-menu-label"
-      className={cn(
-        "truncate px-2 py-1.5 text-muted-foreground text-sm",
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
 export function DropdownMenuItem({
   className,
   ...props

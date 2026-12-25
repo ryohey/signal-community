@@ -3,7 +3,9 @@ import { Redirect, Route, Switch } from "wouter"
 import { Header } from "./components/Header"
 import { PlayerBar } from "./components/PlayerBar"
 import { HomePage } from "./pages/HomePage"
+import { ProfilePage } from "./pages/ProfilePage"
 import { SongPage } from "./pages/SongPage"
+import { UserPage } from "./pages/UserPage"
 
 export function App() {
   return (
@@ -13,6 +15,8 @@ export function App() {
         <Switch>
           <Route path="/home" component={HomePage} />
           <Route path="/songs/:id">{({ id }) => <SongPage id={id} />}</Route>
+          <Route path="/users/:id">{({ id }) => <UserPage id={id} />}</Route>
+          <Route path="/profile" component={ProfilePage} />
           <Route>
             <Redirect to="/home" replace />
           </Route>
