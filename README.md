@@ -2,7 +2,7 @@
 
 The community pages of [signal](https://github.com/ryohey/signal): browse and play the songs people published. They will replace `packages/community` of the signal repository.
 
-The backend, its emulators and `@signal-app/client` live in [signal-backend](https://github.com/ryohey/signal-backend). Nothing here is deployed to Firebase, and no code here uses Firebase directly.
+The backend, its emulators and `@signal-app/api` live in [signal-backend](https://github.com/ryohey/signal-backend). Nothing here is deployed to Firebase, and no code here uses Firebase directly.
 
 ## Structure
 
@@ -12,7 +12,7 @@ The backend, its emulators and `@signal-app/client` live in [signal-backend](htt
 - `src/player` - Playback, and `NoteRoll`, which draws the notes of a song and lights them up as it plays
 - `src/components/ui` - Components of shadcn/ui
 - `src/lib/queries.ts` - Every call of the API
-- `vendor` - A build of `@signal-app/client`, until it is published to npm
+- `vendor` - A build of `@signal-app/api`, until it is published to npm
 
 ## Development
 

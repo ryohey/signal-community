@@ -1,4 +1,4 @@
-import { createClient } from "@signal-app/client"
+import { createClient } from "@signal-app/api"
 
 export const { api, auth } = createClient(
   import.meta.env.DEV

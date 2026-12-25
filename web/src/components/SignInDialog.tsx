@@ -1,4 +1,4 @@
-import { SignInError, type SignInProvider } from "@signal-app/client"
+import { SignInError, type SignInProvider } from "@signal-app/api"
 import { UserRoundIcon } from "lucide-react"
 import { useState } from "react"
 import { auth } from "@/lib/client"

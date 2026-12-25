@@ -1,4 +1,4 @@
-import type { Account } from "@signal-app/client"
+import type { Account } from "@signal-app/api"
 import { useSyncExternalStore } from "react"
 import { auth } from "./client"
 import { queryClient } from "./queries"
