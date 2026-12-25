@@ -1,0 +1,134 @@
+import { useQuery } from "@tanstack/react-query"
+import { DownloadIcon, LinkIcon, PencilIcon } from "lucide-react"
+import { toast } from "sonner"
+import { Link } from "wouter"
+import { Message } from "@/components/Message"
+import { PlayButton } from "@/components/PlayButton"
+import { PlayCount } from "@/components/PlayCount"
+import { Button } from "@/components/ui/button"
+import { useAccount } from "@/lib/account"
+import { downloadFile } from "@/lib/downloadFile"
+import { formatDate, formatDuration, toFileName } from "@/lib/format"
+import {
+  ApiError,
+  midiQuery,
+  queryClient,
+  type Song,
+  songQuery,
+} from "@/lib/queries"
+import { useLocalization } from "@/localize/useLocalization"
+import { NoteRoll } from "@/player/NoteRoll"
+import { notesQuery } from "@/player/notes"
+
+export function SongPage({ id }: { id: string }) {
+  const localized = useLocalization()
+  const { data: song, error, refetch } = useQuery(songQuery(id))
+
+  if (song !== undefined) {
+    return <SongDetail song={song} />
+  }
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <Message
+        title={localized["song-not-found"]}
+        description={localized["song-not-found-hint"]}
+      >
+        <Button asChild>
+          <Link href="/home">{localized["see-recent-songs"]}</Link>
+        </Button>
+      </Message>
+    )
+  }
+  if (error !== null) {
+    return (
+      <Message title={localized["load-failed"]}>
+        <Button onClick={() => refetch()}>{localized["try-again"]}</Button>
+      </Message>
+    )
+  }
+  return <div aria-busy="true" />
+}
+
+function SongDetail({ song }: { song: Song }) {
+  const localized = useLocalization()
+  const account = useAccount()
+  const { data: notes } = useQuery(notesQuery(song))
+  const name = song.name || localized["untitled-song"]
+
+  const download = async () => {
+    try {
+      const midi = await queryClient.fetchQuery(midiQuery(song))
+      downloadFile(midi, "audio/midi", toFileName(song.name))
+    } catch (e) {
+      console.error(e)
+      toast.error(localized["download-failed"])
+    }
+  }
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/songs/${song.id}`,
+    )
+    toast(localized.copied)
+  }
+
+  return (
+    <article>
+      <title>{`${name} - signal`}</title>
+      <div className="flex items-center gap-4 pt-4 sm:gap-6 sm:pt-8">
+        <PlayButton
+          song={song}
+          className="size-14 bg-primary text-primary-foreground hover:bg-primary/90 sm:size-18"
+        />
+        <div className="min-w-0">
+          <h1 className="wrap-anywhere text-balance font-semibold text-3xl leading-tight tracking-tight sm:text-4xl">
+            {name}
+          </h1>
+          <p className="mt-1 text-muted-foreground">{song.author.name}</p>
+        </div>
+      </div>
+      <div className="mt-8 rounded-xl bg-sunken p-4 sm:p-6">
+        <NoteRoll song={song} className="h-48 sm:h-72" />
+      </div>
+      <div className="mt-3 flex gap-4 text-muted-foreground text-sm tabular-nums">
+        <PlayCount count={song.playCount} />
+        {!song.isPublic && <span>{localized.private}</span>}
+        {notes !== undefined && (
+          <span className="ml-auto">{formatDuration(notes.duration)}</span>
+        )}
+      </div>
+      <div className="mt-8 flex flex-wrap gap-2">
+        {account?.id === song.author.id && (
+          <Button variant="outline" asChild>
+            <a href={`/edit?song=${encodeURIComponent(song.id)}`}>
+              <PencilIcon />
+              {localized.edit}
+            </a>
+          </Button>
+        )}
+        <Button variant="outline" onClick={download}>
+          <DownloadIcon />
+          {localized.download}
+        </Button>
+        {song.isPublic && (
+          <Button variant="outline" onClick={copyLink}>
+            <LinkIcon />
+            {localized["copy-link"]}
+          </Button>
+        )}
+      </div>
+      <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm [&_dt]:text-muted-foreground">
+        {song.publishedAt !== null && (
+          <>
+            <dt>{localized["published-at"]}</dt>
+            <dd>{formatDate(song.publishedAt)}</dd>
+          </>
+        )}
+        <dt>{localized["updated-at"]}</dt>
+        <dd>{formatDate(song.updatedAt)}</dd>
+        <dt>{localized["created-at"]}</dt>
+        <dd>{formatDate(song.createdAt)}</dd>
+      </dl>
+    </article>
+  )
+}

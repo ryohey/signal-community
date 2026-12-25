@@ -1,8 +1,7 @@
-import { Sequencer, WorkletSynthesizer } from "spessasynth_lib"
+import type { Sequencer, WorkletSynthesizer } from "spessasynth_lib"
 import processorUrl from "spessasynth_lib/dist/spessasynth_processor.min.js?url"
 
 interface Engine {
-  context: AudioContext
   synth: WorkletSynthesizer
   sequencer: Sequencer
 }
@@ -16,11 +15,13 @@ export interface SongPlayerOptions {
  * created with the first song, because browsers only allow sound after a click.
  */
 export class SongPlayer {
+  private context: AudioContext | null = null
   private engine: Promise<Engine> | null = null
   private sequencer: Sequencer | null = null
   private playing = false
   private loadId = 0
   private readonly listeners = new Set<() => void>()
+  private readonly seekListeners = new Set<() => void>()
 
   constructor(private readonly options: SongPlayerOptions) {}
 
@@ -28,6 +29,14 @@ export class SongPlayer {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
+    }
+  }
+
+  /** Calls back when a seek has reached the player, which takes a moment */
+  readonly onSeeked = (listener: () => void) => {
+    this.seekListeners.add(listener)
+    return () => {
+      this.seekListeners.delete(listener)
     }
   }
 
@@ -42,10 +51,19 @@ export class SongPlayer {
     return this.sequencer?.duration ?? 0
   }
 
+  /**
+   * Has to be called right in the handler of a click, before anything is
+   * awaited. Safari keeps the sound off otherwise.
+   */
+  unlock() {
+    this.context ??= new AudioContext()
+    void this.context.resume()
+    return this.context
+  }
+
   async playSong(midi: ArrayBuffer) {
     const id = ++this.loadId
-    const { context, sequencer } = await this.getEngine()
-    await context.resume()
+    const { sequencer } = await this.getEngine()
     // Another song was chosen while the engine was loading
     if (id !== this.loadId) {
       return
@@ -54,6 +72,12 @@ export class SongPlayer {
     sequencer.loadNewSongList([{ binary: midi.slice(0) }])
     sequencer.play()
     this.setPlaying(true)
+  }
+
+  seek(seconds: number) {
+    if (this.sequencer !== null) {
+      this.sequencer.currentTime = seconds
+    }
   }
 
   resume() {
@@ -81,9 +105,10 @@ export class SongPlayer {
   }
 
   private async createEngine(): Promise<Engine> {
-    const context = new AudioContext()
-    const [soundFont] = await Promise.all([
+    const context = this.unlock()
+    const [soundFont, { Sequencer, WorkletSynthesizer }] = await Promise.all([
       this.options.loadSoundFont(),
+      import("spessasynth_lib"),
       context.audioWorklet.addModule(processorUrl),
     ])
     const synth = new WorkletSynthesizer(context)
@@ -94,8 +119,13 @@ export class SongPlayer {
     sequencer.eventHandler.addEvent("songEnded", "song-player", () =>
       this.setPlaying(false),
     )
+    sequencer.eventHandler.addEvent("timeChange", "song-player", () => {
+      for (const listener of this.seekListeners) {
+        listener()
+      }
+    })
     this.sequencer = sequencer
-    return { context, synth, sequencer }
+    return { synth, sequencer }
   }
 
   private setPlaying(playing: boolean) {
