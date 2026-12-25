@@ -5,6 +5,10 @@ import { defineConfig } from "vite"
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // The editor is on the same domain and has its files in /assets
+    assetsDir: "community-assets",
+  },
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
   },

@@ -27,6 +27,10 @@ A production build needs the variables in `web/.env.example`.
 
 To update the client, run `pnpm build` and `pnpm --dir client pack` in signal-backend, move the file to `web/vendor`, and run `pnpm install`.
 
+## Deployment
+
+A Vercel project of its own, with `web` as the root directory. People see it on the domain of the editor: `vercel.json` of the signal repository forwards `/home`, `/songs`, `/users`, `/profile` and `/community-assets` here, as it does for the landing page.
+
 ## Playback
 
 `SongPlayer` plays MIDI files with the sequencer of `spessasynth_lib`. The first song creates the audio engine and loads the SoundFont, because browsers only allow sound after a click.
