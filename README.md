@@ -12,7 +12,6 @@ React, Tailwind CSS, shadcn/ui, TanStack Query, Vite.
 - `src/player` - Playback, and `NoteRoll`, which draws the notes of a song and lights them up as it plays
 - `src/components/ui` - Components of shadcn/ui
 - `src/lib/queries.ts` - Every call of the API
-- `vendor` - A build of `@signal-app/api`, until it is published to npm
 
 ## Development
 
@@ -25,7 +24,7 @@ Needs Node 24 (`fnm use` or `nvm use`) and pnpm.
 
 A production build needs the variables in `.env.example`.
 
-To update the client, run `pnpm build` and `pnpm --dir client pack` in signal-backend, move the file to `vendor`, and run `pnpm install`.
+The client `@signal-app/api` comes from npm and is published from signal-backend.
 
 ## Deployment
 
