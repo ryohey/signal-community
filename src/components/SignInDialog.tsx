@@ -22,6 +22,16 @@ export function SignInDialog({ children }: { children: ReactNode }) {
   const localized = useLocalization()
   const [error, setError] = useState<string | null>(null)
 
+  const [isReady, setIsReady] = useState(false)
+
+  const onOpenChange = async (isOpen: boolean) => {
+    setError(null)
+    if (isOpen) {
+      await auth.prepareSignIn()
+      setIsReady(true)
+    }
+  }
+
   const signIn = async (provider: SignInProvider) => {
     setError(null)
     try {
@@ -36,7 +46,7 @@ export function SignInDialog({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Dialog onOpenChange={() => setError(null)}>
+    <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent closeLabel={localized.close}>
         <DialogTitle>{localized["sign-in"]}</DialogTitle>
@@ -47,6 +57,7 @@ export function SignInDialog({ children }: { children: ReactNode }) {
               key={provider}
               variant="outline"
               className="h-11"
+              disabled={!isReady}
               onClick={() => signIn(provider)}
             >
               {localized[`continue-${provider}`]}
