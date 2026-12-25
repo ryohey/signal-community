@@ -1,26 +1,25 @@
-import { useQuery } from "@tanstack/react-query"
-import { api } from "@/lib/api"
+import { Toaster } from "sonner"
+import { Redirect, Route, Switch } from "wouter"
+import { Header } from "./components/Header"
+import { PlayerBar } from "./components/PlayerBar"
+import { HomePage } from "./pages/HomePage"
+import { SongPage } from "./pages/SongPage"
 
-// Placeholder that shows the web app and the API are connected. The pages of
-// the community replace it.
 export function App() {
-  const { data, isPending } = useQuery({
-    queryKey: ["health"],
-    queryFn: async () => {
-      const res = await api.health.$get()
-      if (!res.ok) {
-        throw new Error(`The API answered ${res.status}`)
-      }
-      return res.json()
-    },
-  })
-
   return (
-    <main className="p-8">
-      <h1 className="font-semibold text-2xl">signal community</h1>
-      <p className="text-neutral-500">
-        API: {isPending ? "..." : data?.ok ? "connected" : "not reachable"}
-      </p>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <Header />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-2 pb-16 sm:px-6">
+        <Switch>
+          <Route path="/home" component={HomePage} />
+          <Route path="/songs/:id">{({ id }) => <SongPage id={id} />}</Route>
+          <Route>
+            <Redirect to="/home" replace />
+          </Route>
+        </Switch>
+      </main>
+      <PlayerBar />
+      <Toaster theme="system" position="top-center" />
+    </div>
   )
 }

@@ -1,1 +1,53 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* The surfaces and the accent are the ones of the editor, so that moving
+   between the two does not feel like leaving */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, hsl(228 10% 16%));
+  --foreground: light-dark(hsl(228 20% 12%), #ffffff);
+  --sunken: light-dark(hsl(228 24% 96%), hsl(228 10% 13%));
+  --popover: light-dark(#ffffff, hsl(227 10% 22%));
+  --popover-foreground: var(--foreground);
+  --primary: hsl(230 70% 55%);
+  --primary-foreground: #ffffff;
+  --muted-foreground: light-dark(hsl(223 12% 40%), hsl(223 14% 68%));
+  --accent: light-dark(hsl(228 24% 94%), hsl(227 12% 22%));
+  --accent-foreground: var(--foreground);
+  --border: light-dark(hsl(223 16% 86%), hsl(224 12% 26%));
+  --ring: hsl(230 80% 66%);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sunken: var(--sunken);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The dev server only ever uses the emulators, and this covers the player */
+.firebase-emulator-warning {
+  display: none;
+}
