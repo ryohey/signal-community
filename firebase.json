@@ -7,5 +7,13 @@
       "predeploy": "pnpm --filter api build",
       "ignore": ["node_modules", "src", "*.log"]
     }
-  ]
+  ],
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
 }
