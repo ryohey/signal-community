@@ -24,20 +24,28 @@ export const queryClient = new QueryClient({
   },
 })
 
-export const songsQuery = infiniteQueryOptions({
-  queryKey: ["songs", "list"],
-  queryFn: async ({ pageParam }) => {
-    const res = await api.songs.$get({
-      query: pageParam === null ? {} : { cursor: pageParam },
-    })
-    if (!res.ok) {
-      throw new ApiError(res.status)
-    }
-    return res.json()
-  },
-  initialPageParam: null as string | null,
-  getNextPageParam: (page) => page.nextCursor,
-})
+export const SORTS = ["newest", "popular-month", "popular"] as const
+
+export type Sort = (typeof SORTS)[number]
+
+/** Public songs in some order, or those that match a search, newest first */
+export type SongFilter = { sort: Sort } | { q: string }
+
+export const songsQuery = (filter: SongFilter) =>
+  infiniteQueryOptions({
+    queryKey: ["songs", "list", filter],
+    queryFn: async ({ pageParam }) => {
+      const res = await api.songs.$get({
+        query: { ...filter, ...(pageParam !== null && { cursor: pageParam }) },
+      })
+      if (!res.ok) {
+        throw new ApiError(res.status)
+      }
+      return res.json()
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  })
 
 export const userSongsQuery = (userId: string) =>
   infiniteQueryOptions({

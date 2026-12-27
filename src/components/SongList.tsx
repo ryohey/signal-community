@@ -10,6 +10,7 @@ export function SongList({
   showAuthor,
   canEdit,
   groupAuthors = false,
+  isRanking,
   hasNextPage,
   isFetching,
   fetchNextPage,
@@ -19,6 +20,8 @@ export function SongList({
   canEdit?: boolean
   /** Shows songs in a row by the same author as one */
   groupAuthors?: boolean
+  /** The songs are ordered by how often they were played */
+  isRanking?: boolean
   hasNextPage: boolean
   isFetching: boolean
   fetchNextPage: () => void
@@ -42,6 +45,7 @@ export function SongList({
                 queue={songs}
                 showAuthor={showAuthor}
                 canEdit={canEdit}
+                isRanking={isRanking}
               />
             )),
         )}
