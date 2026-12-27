@@ -8,7 +8,7 @@ The backend, its emulators and `@signal-app/api` live in [signal-backend](https:
 
 React, Tailwind CSS, shadcn/ui, TanStack Query, Vite.
 
-- `src/pages` - `/home` lists the published songs, `/songs/:id` shows one, `/users/:id` shows a person and their songs, `/profile` edits your own, `/embed/:id` is the player that other sites show in an iframe
+- `src/pages` - `/home` lists the published songs, `/songs/:id` shows one, `/users/:id` shows a person and their songs, `/profile` edits your own, `/reports` shows administrators what people reported, `/embed/:id` is the player that other sites show in an iframe
 - `src/player` - Playback, and `NoteRoll`, which draws the notes of a song and lights them up as it plays
 - `src/components/ui` - Components of shadcn/ui
 - `src/lib/queries.ts` - Every call of the API from the pages
@@ -31,7 +31,7 @@ The client `@signal-app/api` comes from npm and is published from signal-backend
 
 ## Deployment
 
-A Vercel project of its own. People see it on the domain of the editor: `vercel.json` of the signal repository forwards `/home`, `/songs`, `/users`, `/profile`, `/embed` and `/community-assets` here, as it does for the landing page.
+A Vercel project of its own. People see it on the domain of the editor: `vercel.json` of the signal repository forwards `/home`, `/songs`, `/users`, `/profile`, `/reports`, `/embed` and `/community-assets` here, as it does for the landing page.
 
 ## Playback
 
