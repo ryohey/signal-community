@@ -5,6 +5,7 @@ import { PlayerBar } from "./components/PlayerBar"
 import { EmbedPage } from "./pages/EmbedPage"
 import { HomePage } from "./pages/HomePage"
 import { ProfilePage } from "./pages/ProfilePage"
+import { ReportsPage } from "./pages/ReportsPage"
 import { SongPage } from "./pages/SongPage"
 import { UserPage } from "./pages/UserPage"
 
@@ -29,6 +30,7 @@ function Site() {
           <Route path="/songs/:id">{({ id }) => <SongPage id={id} />}</Route>
           <Route path="/users/:id">{({ id }) => <UserPage id={id} />}</Route>
           <Route path="/profile" component={ProfilePage} />
+          <Route path="/reports" component={ReportsPage} />
           <Route>
             <Redirect to="/home" replace />
           </Route>

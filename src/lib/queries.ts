@@ -95,6 +95,70 @@ export type Song = Awaited<
   ReturnType<NonNullable<ReturnType<typeof songQuery>["queryFn"]>>
 >
 
+/** Whether the person who signed in is an administrator */
+export const isAdminQuery = (userId: string | undefined) =>
+  queryOptions({
+    queryKey: ["account", userId],
+    queryFn: async () => {
+      const res = await api.account.$get()
+      if (!res.ok) {
+        throw new ApiError(res.status)
+      }
+      return (await res.json()).isAdmin
+    },
+    enabled: userId !== undefined,
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+
+export const REPORT_REASONS = [
+  "copyright",
+  "inappropriate",
+  "spam",
+  "other",
+] as const
+
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
+export const reportSong = async (
+  { id }: Pick<Song, "id">,
+  json: { reason: ReportReason; comment: string },
+) => {
+  const res = await api.songs[":id"].reports.$post({ param: { id }, json })
+  if (!res.ok) {
+    throw new ApiError(res.status)
+  }
+}
+
+export const reportsQuery = queryOptions({
+  queryKey: ["reports"],
+  queryFn: async () => {
+    const res = await api.reports.$get()
+    if (!res.ok) {
+      throw new ApiError(res.status)
+    }
+    return (await res.json()).songs
+  },
+})
+
+/** What an administrator can do with a song. "keep" only deletes its reports. */
+export type Decision = "keep" | "hide" | "unhide"
+
+export const decide = async ({ id }: Pick<Song, "id">, decision: Decision) => {
+  const song = api.songs[":id"]
+  const args = { param: { id } }
+  const res = await (decision === "keep"
+    ? song.reports.$delete(args)
+    : song[decision].$post(args))
+  if (!res.ok) {
+    throw new ApiError(res.status)
+  }
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["reports"] }),
+    queryClient.invalidateQueries({ queryKey: ["songs", "one", id] }),
+    queryClient.invalidateQueries({ queryKey: ["songs", "list"] }),
+  ])
+}
+
 export const midiQuery = (song: Pick<Song, "id" | "updatedAt">) =>
   queryOptions({
     // Changes with the song, so an edited song is not played from the cache

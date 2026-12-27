@@ -1,7 +1,9 @@
+import { useQuery } from "@tanstack/react-query"
 import { UserRoundIcon } from "lucide-react"
 import { Link } from "wouter"
 import { useAccount } from "@/lib/account"
 import { auth } from "@/lib/client"
+import { isAdminQuery } from "@/lib/queries"
 import { useLocalization } from "@/localize/useLocalization"
 import { Logo } from "./Logo"
 import { SignInDialog } from "./SignInDialog"
@@ -16,6 +18,7 @@ import {
 export function Header() {
   const localized = useLocalization()
   const account = useAccount()
+  const { data: isAdmin } = useQuery(isAdminQuery(account?.id))
 
   return (
     <header className="mx-auto flex h-18 w-full max-w-5xl items-center gap-2 px-4 sm:px-6">
@@ -61,6 +64,11 @@ export function Header() {
             <DropdownMenuItem asChild>
               <Link href="/profile">{localized["edit-profile"]}</Link>
             </DropdownMenuItem>
+            {isAdmin && (
+              <DropdownMenuItem asChild>
+                <Link href="/reports">{localized.reports}</Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => auth.signOut()}>
               {localized["sign-out"]}
             </DropdownMenuItem>

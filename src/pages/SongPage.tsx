@@ -1,12 +1,21 @@
 import { useQuery } from "@tanstack/react-query"
-import { CodeIcon, DownloadIcon, LinkIcon, PencilIcon } from "lucide-react"
+import {
+  CodeIcon,
+  DownloadIcon,
+  FlagIcon,
+  LinkIcon,
+  PencilIcon,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Link } from "wouter"
 import { AuthorLink } from "@/components/AuthorLink"
+import { DecisionButton } from "@/components/DecisionButton"
 import { EmbedDialog } from "@/components/EmbedDialog"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
 import { PlayCount } from "@/components/PlayCount"
+import { ReportDialog } from "@/components/ReportDialog"
+import { SignInDialog } from "@/components/SignInDialog"
 import { Button } from "@/components/ui/button"
 import { useAccount } from "@/lib/account"
 import { downloadFile } from "@/lib/downloadFile"
@@ -14,6 +23,7 @@ import { getEditUrl } from "@/lib/editUrl"
 import { formatDate, formatDuration, toFileName } from "@/lib/format"
 import {
   ApiError,
+  isAdminQuery,
   midiQuery,
   queryClient,
   type Song,
@@ -56,6 +66,8 @@ function SongDetail({ song }: { song: Song }) {
   const localized = useLocalization()
   const account = useAccount()
   const { data: notes } = useQuery(notesQuery(song))
+  const { data: isAdmin } = useQuery(isAdminQuery(account?.id))
+  const isOwn = account?.id === song.author.id
   const name = song.name || localized["untitled-song"]
 
   const download = async () => {
@@ -90,6 +102,14 @@ function SongDetail({ song }: { song: Song }) {
           <AuthorLink song={song} className="mt-1" />
         </div>
       </div>
+      {song.isHidden && (
+        <p className="mt-6 text-pretty">
+          {localized["hidden-notice"]}{" "}
+          <a href="/support" className="underline">
+            {localized.contact}
+          </a>
+        </p>
+      )}
       <div className="mt-8 rounded-xl bg-sunken p-4 sm:p-6">
         <NoteRoll song={song} className="h-48 sm:h-72" />
       </div>
@@ -104,9 +124,7 @@ function SongDetail({ song }: { song: Song }) {
         <Button variant="outline" asChild>
           <a href={getEditUrl(song)}>
             <PencilIcon />
-            {account?.id === song.author.id
-              ? localized.edit
-              : localized["open-in-editor"]}
+            {isOwn ? localized.edit : localized["open-in-editor"]}
           </a>
         </Button>
         <Button variant="outline" onClick={download}>
@@ -125,7 +143,14 @@ function SongDetail({ song }: { song: Song }) {
                 {localized.embed}
               </Button>
             </EmbedDialog>
+            {!isOwn && <ReportButton song={song} />}
           </>
+        )}
+        {isAdmin && (song.isPublic || song.isHidden) && (
+          <DecisionButton
+            song={song}
+            decision={song.isHidden ? "unhide" : "hide"}
+          />
         )}
       </div>
       <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm [&_dt]:text-muted-foreground">
@@ -141,5 +166,21 @@ function SongDetail({ song }: { song: Song }) {
         <dd>{formatDate(song.createdAt)}</dd>
       </dl>
     </article>
+  )
+}
+
+function ReportButton({ song }: { song: Song }) {
+  const localized = useLocalization()
+  const account = useAccount()
+  const button = (
+    <Button variant="ghost" className="text-muted-foreground">
+      <FlagIcon />
+      {localized.report}
+    </Button>
+  )
+  return account ? (
+    <ReportDialog song={song}>{button}</ReportDialog>
+  ) : (
+    <SignInDialog>{button}</SignInDialog>
   )
 }
