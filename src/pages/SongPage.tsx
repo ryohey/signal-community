@@ -101,14 +101,14 @@ function SongDetail({ song }: { song: Song }) {
         )}
       </div>
       <div className="mt-8 flex flex-wrap gap-2">
-        {account?.id === song.author.id && (
-          <Button variant="outline" asChild>
-            <a href={getEditUrl(song)}>
-              <PencilIcon />
-              {localized.edit}
-            </a>
-          </Button>
-        )}
+        <Button variant="outline" asChild>
+          <a href={getEditUrl(song)}>
+            <PencilIcon />
+            {account?.id === song.author.id
+              ? localized.edit
+              : localized["open-in-editor"]}
+          </a>
+        </Button>
         <Button variant="outline" onClick={download}>
           <DownloadIcon />
           {localized.download}
