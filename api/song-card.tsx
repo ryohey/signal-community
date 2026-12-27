@@ -1,14 +1,14 @@
 import { ImageResponse } from "@vercel/og"
 import { LOGO_LETTERS } from "../src/components/logoLetters.js"
+import { CARD_SIZE, getSongTitle } from "../src/head/describe.js"
 import type { Song } from "../src/lib/queries"
 import { layoutNotes } from "../src/player/layoutNotes.js"
 import { readNotes, type SongNotes } from "../src/player/readNotes.js"
 import {
   fetchPublicMidi,
   fetchPublicSong,
-  getSongId,
-} from "../src/share/publicSong.js"
-import { CARD_SIZE, getSongTitle } from "../src/share/shareTags.js"
+  getId,
+} from "../src/server/publicApi.js"
 
 const PADDING = 64
 const NOTES_SIZE = { width: CARD_SIZE.width - PADDING * 2, height: 260 }
@@ -115,7 +115,7 @@ const fetchNotes = async (id: string): Promise<SongNotes | null> => {
 
 /** The picture that other sites show when someone posts a song */
 export async function GET(request: Request) {
-  const id = getSongId(request)
+  const id = getId(request)
   const song = id === null ? null : await fetchPublicSong(id)
   if (id === null || song === null) {
     return new Response("Not found", { status: 404 })

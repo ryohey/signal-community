@@ -4,6 +4,7 @@ import { Link } from "wouter"
 import { Message } from "@/components/Message"
 import { SongList } from "@/components/SongList"
 import { Button } from "@/components/ui/button"
+import { UserHead } from "@/head/PageHead"
 import { useAccount } from "@/lib/account"
 import { ApiError, userQuery, userSongsQuery } from "@/lib/queries"
 import { useLocalization } from "@/localize/useLocalization"
@@ -26,7 +27,10 @@ export function UserPage({ id }: { id: string }) {
       </Message>
     )
   }
-  if (user.error !== null || (error !== null && songs === undefined)) {
+  if (
+    (user.error !== null && user.data === undefined) ||
+    (error !== null && songs === undefined)
+  ) {
     return (
       <Message title={localized["load-failed"]}>
         <Button
@@ -47,7 +51,7 @@ export function UserPage({ id }: { id: string }) {
   const { name, bio } = user.data
   return (
     <>
-      <title>{`${name} - signal`}</title>
+      <UserHead user={user.data} />
       <div className="flex items-start gap-4 pt-4 sm:pt-8">
         <h1 className="wrap-anywhere mr-auto text-balance font-semibold text-3xl leading-tight tracking-tight sm:text-4xl">
           {name}

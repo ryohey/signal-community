@@ -8,7 +8,14 @@ import { SongList } from "@/components/SongList"
 import { SongSearch } from "@/components/SongSearch"
 import { SortTabs } from "@/components/SortTabs"
 import { Button } from "@/components/ui/button"
-import { SORTS, type Song, type SongFilter, songsQuery } from "@/lib/queries"
+import { SITE_DESCRIPTION } from "@/head/describe"
+import { PageHead } from "@/head/PageHead"
+import {
+  parseSort,
+  type Song,
+  type SongFilter,
+  songsQuery,
+} from "@/lib/queries"
 import { useLocalization } from "@/localize/useLocalization"
 import { NoteRoll } from "@/player/NoteRoll"
 
@@ -20,24 +27,33 @@ const useSongFilter = (): SongFilter => {
   if (q) {
     return { q }
   }
-  return tag
-    ? { tag }
-    : { sort: SORTS.find((sort) => sort === params.get("sort")) ?? "newest" }
+  return tag ? { tag } : { sort: parseSort(params.get("sort")) }
 }
+
+const getPath = (filter: SongFilter) =>
+  "sort" in filter && filter.sort === "newest"
+    ? "/home"
+    : `/home?${new URLSearchParams(filter)}`
 
 export function HomePage() {
   const localized = useLocalization()
   const filter = useSongFilter()
   const title =
     "sort" in filter
-      ? localized[`sort-${filter.sort}`]
+      ? filter.sort === "newest"
+        ? localized["midi-songs"]
+        : `${localized[`sort-${filter.sort}`]} - ${localized["midi-songs"]}`
       : "tag" in filter
         ? `${localized.tag}: ${filter.tag}`
         : `${localized["search-results"]}: ${filter.q}`
 
   return (
     <>
-      <title>{`${title} - signal`}</title>
+      <PageHead
+        title={title}
+        description={SITE_DESCRIPTION}
+        path={getPath(filter)}
+      />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:pt-2">
         <SortTabs current={"sort" in filter ? filter.sort : null} />
         <SongSearch q={"q" in filter ? filter.q : ""} />

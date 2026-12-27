@@ -11,7 +11,7 @@ const requiredEnv = [
   "FIREBASE_PROJECT_ID",
 ]
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isSsrBuild }) => {
   if (command === "build") {
     // Without these the build succeeds, but every page stays blank
     const env = loadEnv(mode, import.meta.dirname, envPrefix)
@@ -28,9 +28,24 @@ export default defineConfig(({ command, mode }) => {
     build: {
       // The editor is on the same domain and has its files in /assets
       assetsDir: "community-assets",
+      // Only one of the two builds has to have them
+      copyPublicDir: !isSsrBuild,
+      rolldownOptions: isSsrBuild
+        ? { output: { entryFileNames: "[name].mjs" } }
+        : {},
     },
+    // Only the files of the build are added to the functions, no packages
+    ssr: { noExternal: true },
     resolve: {
-      alias: { "@": path.resolve(import.meta.dirname, "src") },
+      alias: {
+        "@": path.resolve(import.meta.dirname, "src"),
+        ...(isSsrBuild && {
+          "@signal-app/api": path.resolve(
+            import.meta.dirname,
+            "src/server/noClient.ts",
+          ),
+        }),
+      },
     },
   }
 })

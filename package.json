@@ -8,7 +8,7 @@
   "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/server/pages.tsx --outDir dist-server",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "check": "biome check ."

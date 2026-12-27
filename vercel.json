@@ -2,11 +2,40 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "functions": {
-    "api/song-page.ts": { "includeFiles": "dist/index.html" }
+    "api/*-page.ts": { "includeFiles": "{dist/index.html,dist-server/**}" }
   },
+  "headers": [
+    {
+      "source": "/(embed/.*|profile|reports)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/home",
+      "has": [{ "type": "query", "key": "q" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/home",
+      "has": [{ "type": "query", "key": "tag" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
   "rewrites": [
+    { "source": "/community-sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/songs/:id", "destination": "/api/song-page?id=:id" },
     { "source": "/songs/:id/card.png", "destination": "/api/song-card?id=:id" },
+    { "source": "/users/:id", "destination": "/api/user-page?id=:id" },
+    {
+      "source": "/home",
+      "has": [{ "type": "query", "key": "q" }],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/home",
+      "has": [{ "type": "query", "key": "tag" }],
+      "destination": "/index.html"
+    },
+    { "source": "/home", "destination": "/api/home-page" },
     { "source": "/((?!community-assets/).*)", "destination": "/index.html" }
   ]
 }
