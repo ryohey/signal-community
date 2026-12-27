@@ -65,6 +65,16 @@ export default {
     songs: "Songs",
     "no-songs-of-user": "No published songs yet.",
     "no-own-songs": "Songs you save to the cloud in the editor appear here.",
+    "edit-details": "Edit description and tags",
+    "details-hint":
+      "They appear on the page of the song, where everyone can see them once it is public.",
+    description: "Description",
+    tag: "Tag",
+    tags: "Tags",
+    "tags-hint":
+      "Separate them with commas. Up to 10 tags with 30 characters each.",
+    "details-failed":
+      "The description and the tags could not be saved. Check that there are not too many tags.",
     report: "Report",
     "report-song": "Report this song",
     "report-hint":
@@ -159,6 +169,16 @@ export default {
     "no-songs-of-user": "Aucune musique publiée pour l'instant.",
     "no-own-songs":
       "Les musiques que vous enregistrez dans le cloud depuis l'éditeur apparaissent ici.",
+    "edit-details": "Modifier la description et les tags",
+    "details-hint":
+      "Ils apparaissent sur la page de la musique, visible par tous une fois publiée.",
+    description: "Description",
+    tag: "Tag",
+    tags: "Tags",
+    "tags-hint":
+      "Séparez-les par des virgules. 10 tags au maximum, de 30 caractères chacun.",
+    "details-failed":
+      "La description et les tags n'ont pas pu être enregistrés. Vérifiez qu'il n'y a pas trop de tags.",
     report: "Signaler",
     "report-song": "Signaler cette musique",
     "report-hint":
@@ -253,6 +273,15 @@ export default {
     songs: "曲",
     "no-songs-of-user": "公開された曲はまだありません。",
     "no-own-songs": "エディタでクラウドに保存した曲がここに表示されます。",
+    "edit-details": "説明とタグを編集",
+    "details-hint":
+      "曲のページに表示されます。曲を公開すると誰でも見られます。",
+    description: "説明",
+    tag: "タグ",
+    tags: "タグ",
+    "tags-hint": "カンマで区切ってください。10個まで、1つ30文字までです。",
+    "details-failed":
+      "説明とタグを保存できませんでした。タグの数と長さを確かめてください。",
     report: "通報",
     "report-song": "この曲を通報",
     "report-hint": "運営が確認します。誰が通報したかは作者には伝わりません。",
@@ -341,6 +370,13 @@ export default {
     songs: "歌曲",
     "no-songs-of-user": "还没有发布的歌曲。",
     "no-own-songs": "您在编辑器中保存到云端的歌曲会显示在这里。",
+    "edit-details": "编辑说明和标签",
+    "details-hint": "会显示在歌曲页面上，歌曲公开后所有人都能看到。",
+    description: "说明",
+    tag: "标签",
+    tags: "标签",
+    "tags-hint": "请用逗号分隔。最多 10 个标签，每个不超过 30 个字符。",
+    "details-failed": "无法保存说明和标签。请检查标签的数量和长度。",
     report: "举报",
     "report-song": "举报这首歌曲",
     "report-hint": "管理员会进行查看。作者不会知道是谁举报的。",
@@ -428,6 +464,13 @@ export default {
     songs: "曲目",
     "no-songs-of-user": "還沒有發布的曲目。",
     "no-own-songs": "您在編輯器中儲存到雲端的曲目會顯示在這裡。",
+    "edit-details": "編輯說明和標籤",
+    "details-hint": "會顯示在歌曲頁面上，歌曲公開後所有人都能看到。",
+    description: "說明",
+    tag: "標籤",
+    tags: "標籤",
+    "tags-hint": "請用逗號分隔。最多 10 個標籤，每個不超過 30 個字元。",
+    "details-failed": "無法儲存說明和標籤。請檢查標籤的數量和長度。",
     report: "檢舉",
     "report-song": "檢舉這首歌曲",
     "report-hint": "管理員會進行查看。作者不會知道是誰檢舉的。",
@@ -519,6 +562,16 @@ export default {
     "no-songs-of-user": "Zatiaľ žiadne zverejnené skladby.",
     "no-own-songs":
       "Tu sa zobrazia skladby, ktoré v editore uložíte do cloudu.",
+    "edit-details": "Upraviť popis a značky",
+    "details-hint":
+      "Zobrazia sa na stránke skladby, ktorú po zverejnení vidí každý.",
+    description: "Popis",
+    tag: "Značka",
+    tags: "Značky",
+    "tags-hint":
+      "Oddeľte ich čiarkami. Najviac 10 značiek, každá do 30 znakov.",
+    "details-failed":
+      "Popis a značky sa nepodarilo uložiť. Skontrolujte počet a dĺžku značiek.",
     report: "Nahlásiť",
     "report-song": "Nahlásiť túto skladbu",
     "report-hint":

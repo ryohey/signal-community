@@ -9,16 +9,33 @@ export const CARD_SIZE = { width: 1200, height: 630 }
 export const getSongTitle = ({ name }: Pick<Song, "name">) =>
   name || "Untitled song"
 
+/** Other sites only show the beginning */
+const MAX_DESCRIPTION_LENGTH = 200
+
+const getDescription = ({
+  author,
+  description,
+}: Pick<Song, "author" | "description">) => {
+  const text = description.replace(/\s+/g, " ")
+  if (text !== "") {
+    // By characters, so that no emoji is cut in half
+    const characters = [...text]
+    return characters.length > MAX_DESCRIPTION_LENGTH
+      ? `${characters.slice(0, MAX_DESCRIPTION_LENGTH - 1).join("")}…`
+      : text
+  }
+  return author.name === null
+    ? "Listen to this song on signal"
+    : `A song by ${author.name} on signal`
+}
+
 /** What other sites show when someone posts the address of the song */
 export const getShareTags = (
-  song: Pick<Song, "id" | "name" | "updatedAt" | "author">,
+  song: Pick<Song, "id" | "name" | "updatedAt" | "author" | "description">,
 ) => {
   const title = getSongTitle(song)
   const url = `${ORIGIN}/songs/${song.id}`
-  const description =
-    song.author.name === null
-      ? "Listen to this song on signal"
-      : `A song by ${song.author.name} on signal`
+  const description = getDescription(song)
   const tags = {
     "og:type": "music.song",
     "og:site_name": "signal",

@@ -5,11 +5,13 @@ import {
   FlagIcon,
   LinkIcon,
   PencilIcon,
+  TagIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 import { Link } from "wouter"
 import { AuthorLink } from "@/components/AuthorLink"
 import { DecisionButton } from "@/components/DecisionButton"
+import { DetailsDialog } from "@/components/DetailsDialog"
 import { EmbedDialog } from "@/components/EmbedDialog"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
@@ -120,6 +122,26 @@ function SongDetail({ song }: { song: Song }) {
           <span className="ml-auto">{formatDuration(notes.duration)}</span>
         )}
       </div>
+      {song.description !== "" && (
+        // Plain text, so that addresses in it are no links that spammers want
+        <p className="wrap-anywhere mt-6 max-w-prose whitespace-pre-wrap">
+          {song.description}
+        </p>
+      )}
+      {song.tags.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={localized.tags}>
+          {song.tags.map((tag) => (
+            <li key={tag}>
+              <Link
+                href={`/home?${new URLSearchParams({ tag })}`}
+                className="wrap-anywhere block rounded-md bg-accent px-2 py-0.5 text-muted-foreground text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {tag}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-8 flex flex-wrap gap-2">
         <Button variant="outline" asChild>
           <a href={getEditUrl(song)}>
@@ -127,6 +149,14 @@ function SongDetail({ song }: { song: Song }) {
             {isOwn ? localized.edit : localized["open-in-editor"]}
           </a>
         </Button>
+        {isOwn && (
+          <DetailsDialog song={song}>
+            <Button variant="outline">
+              <TagIcon />
+              {localized["edit-details"]}
+            </Button>
+          </DetailsDialog>
+        )}
         <Button variant="outline" onClick={download}>
           <DownloadIcon />
           {localized.download}

@@ -28,8 +28,8 @@ export const SORTS = ["newest", "popular-month", "popular"] as const
 
 export type Sort = (typeof SORTS)[number]
 
-/** Public songs in some order, or those that match a search, newest first */
-export type SongFilter = { sort: Sort } | { q: string }
+/** Public songs in some order, or those of a tag or a search, newest first */
+export type SongFilter = { sort: Sort } | { tag: string } | { q: string }
 
 export const songsQuery = (filter: SongFilter) =>
   infiniteQueryOptions({
@@ -102,6 +102,23 @@ export const songQuery = (id: string) =>
 export type Song = Awaited<
   ReturnType<NonNullable<ReturnType<typeof songQuery>["queryFn"]>>
 >
+
+/** Only for the author of the song */
+export const saveDetails = async (
+  { id }: Pick<Song, "id">,
+  json: Pick<Song, "description" | "tags">,
+) => {
+  const res = await api.songs[":id"].details.$put({ param: { id }, json })
+  if (!res.ok) {
+    throw new ApiError(res.status)
+  }
+  const details = await res.json()
+  queryClient.setQueryData(
+    songQuery(id).queryKey,
+    (song) => song && { ...song, ...details },
+  )
+  void queryClient.invalidateQueries({ queryKey: ["songs", "list"] })
+}
 
 /** Whether the person who signed in is an administrator */
 export const isAdminQuery = (userId: string | undefined) =>

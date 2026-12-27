@@ -16,8 +16,12 @@ import { NoteRoll } from "@/player/NoteRoll"
 const useSongFilter = (): SongFilter => {
   const [params] = useSearchParams()
   const q = params.get("q")?.trim()
-  return q
-    ? { q }
+  const tag = params.get("tag")?.trim()
+  if (q) {
+    return { q }
+  }
+  return tag
+    ? { tag }
     : { sort: SORTS.find((sort) => sort === params.get("sort")) ?? "newest" }
 }
 
@@ -25,9 +29,11 @@ export function HomePage() {
   const localized = useLocalization()
   const filter = useSongFilter()
   const title =
-    "q" in filter
-      ? `${localized["search-results"]}: ${filter.q}`
-      : localized[`sort-${filter.sort}`]
+    "sort" in filter
+      ? localized[`sort-${filter.sort}`]
+      : "tag" in filter
+        ? `${localized.tag}: ${filter.tag}`
+        : `${localized["search-results"]}: ${filter.q}`
 
   return (
     <>
@@ -38,9 +44,9 @@ export function HomePage() {
       </div>
       <h1
         className={
-          "q" in filter
-            ? "wrap-anywhere mt-8 mb-3 font-semibold text-xl"
-            : "sr-only"
+          "sort" in filter
+            ? "sr-only"
+            : "wrap-anywhere mt-8 mb-3 font-semibold text-xl"
         }
       >
         {title}
