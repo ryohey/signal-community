@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { readNotes } from "./notes"
+import { readNotes } from "./readNotes"
 
 /** A MIDI file at 120 BPM with one quarter note after another */
 const createMidi = (channel: number, pitches: number[]) => {
