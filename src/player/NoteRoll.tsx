@@ -10,7 +10,8 @@ import { formatDuration } from "@/lib/format"
 import type { Song } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { useLocalization } from "@/localize/useLocalization"
-import { notesQuery, type SongNotes } from "./notes"
+import { layoutNotes } from "./layoutNotes"
+import { notesQuery } from "./notes"
 import {
   getCurrentTime,
   onSeeked,
@@ -18,60 +19,27 @@ import {
   seek,
   usePlayback,
 } from "./playback"
-
-// One per part, in the order of the channels. Readable on both themes.
-const PART_COLORS = [
-  "hsl(230 80% 66%)",
-  "hsl(172 60% 42%)",
-  "hsl(40 85% 52%)",
-  "hsl(346 72% 62%)",
-  "hsl(270 65% 67%)",
-  "hsl(200 75% 52%)",
-  "hsl(18 82% 60%)",
-  "hsl(120 38% 50%)",
-]
-
-/** Narrow songs still look like melodies and not like stripes */
-const MIN_PITCHES = 24
+import type { SongNotes } from "./readNotes"
 
 const drawNotes = (
   canvas: HTMLCanvasElement,
-  { parts, duration }: SongNotes,
+  notes: SongNotes,
   { width, height }: { width: number; height: number },
 ) => {
   const ratio = window.devicePixelRatio
   canvas.width = Math.round(width * ratio)
   canvas.height = Math.round(height * ratio)
   const context = canvas.getContext("2d")
-  if (context === null || duration === 0) {
+  if (context === null) {
     return
   }
   context.scale(ratio, ratio)
 
-  let low = 127
-  let high = 0
-  for (const { pitch } of parts.flat()) {
-    low = Math.min(low, pitch)
-    high = Math.max(high, pitch)
-  }
-  const pitches = Math.max(MIN_PITCHES, high - low + 1)
-  const top = (low + high) / 2 + pitches / 2
-  const row = height / pitches
-  const noteHeight = Math.max(row, 1.5)
-
-  for (const [i, notes] of parts.entries()) {
-    context.fillStyle = PART_COLORS[i % PART_COLORS.length] ?? ""
+  for (const { color, notes: rects } of layoutNotes(notes, { width, height })) {
+    context.fillStyle = color
     context.beginPath()
-    for (const { pitch, start, length } of notes) {
-      const noteWidth = (length / duration) * width
-      context.roundRect(
-        (start / duration) * width,
-        (top - pitch - 0.5) * row,
-        // A gap keeps repeated notes apart
-        Math.max(noteWidth - Math.min(1, noteWidth / 4), 1.5),
-        noteHeight,
-        Math.min(noteHeight / 2, 2),
-      )
+    for (const { x, y, width, height, radius } of rects) {
+      context.roundRect(x, y, width, height, radius)
     }
     context.fill()
   }

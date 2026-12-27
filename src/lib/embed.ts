@@ -1,13 +1,7 @@
+import { escapeHtml } from "./escapeHtml"
 import type { Song } from "./queries"
 
 export const EMBED_HEIGHT = 200
-
-const escapeAttribute = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
 
 export const getEmbedUrl = ({ id }: Pick<Song, "id">, origin: string) =>
   `${origin}/embed/${encodeURIComponent(id)}`
@@ -26,6 +20,6 @@ export const getEmbedCode = (
     loading: "lazy",
   }
   return `<iframe ${Object.entries(attributes)
-    .map(([name, value]) => `${name}="${escapeAttribute(value)}"`)
+    .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
     .join(" ")}></iframe>`
 }
