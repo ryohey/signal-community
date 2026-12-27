@@ -17,11 +17,13 @@ export const SongRow = memo(function SongRow({
   queue,
   showAuthor = true,
   canEdit = false,
+  isRanking = false,
 }: {
   song: Song
   queue: readonly Song[]
   showAuthor?: boolean
   canEdit?: boolean
+  isRanking?: boolean
 }) {
   const localized = useLocalization()
   // The date that the list is ordered by
@@ -75,11 +77,18 @@ export const SongRow = memo(function SongRow({
       )}
       <PlayCount
         count={song.playCount}
-        className="hidden w-28 text-right sm:block"
+        className={cn(
+          "shrink-0 text-right sm:block sm:w-28",
+          // Small screens only have space for what the list is ordered by
+          !isRanking && "hidden",
+        )}
       />
       <time
         dateTime={date}
-        className="w-24 shrink-0 text-right text-muted-foreground text-sm"
+        className={cn(
+          "w-24 shrink-0 text-right text-muted-foreground text-sm",
+          isRanking && "hidden sm:block",
+        )}
       >
         {formatTimeAgo(date)}
       </time>

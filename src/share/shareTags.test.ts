@@ -8,6 +8,7 @@ const song = {
   name: "Morning",
   updatedAt: "2026-12-27T00:00:00.000Z",
   author: { id: "someone", name: "Ann" },
+  description: "",
 }
 
 test("adds the name, the author and the picture", () => {
@@ -40,4 +41,15 @@ test("has words for songs and authors without a name", () => {
   })
   expect(html).toContain('content="Untitled song"')
   expect(html).toContain('content="Listen to this song on signal"')
+})
+
+test("shows the beginning of the description", () => {
+  const withDescription = (description: string) =>
+    addShareTags(HTML, { ...song, description })
+  expect(withDescription('For "Casio"\n<b>only</b>')).toContain(
+    '<meta property="og:description" content="For &quot;Casio&quot; &lt;b&gt;only&lt;/b&gt;" />',
+  )
+  expect(withDescription("🎹".repeat(300))).toContain(
+    `<meta property="og:description" content="${"🎹".repeat(199)}…" />`,
+  )
 })

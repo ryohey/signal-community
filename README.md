@@ -8,7 +8,7 @@ The backend, its emulators and `@signal-app/api` live in [signal-backend](https:
 
 React, Tailwind CSS, shadcn/ui, TanStack Query, Vite.
 
-- `src/pages` - `/home` lists the published songs, `/songs/:id` shows one, `/users/:id` shows a person and their songs, `/profile` edits your own, `/reports` shows administrators what people reported, `/embed/:id` is the player that other sites show in an iframe
+- `src/pages` - `/home` lists the published songs, by date or by plays, and searches them, `/songs/:id` shows one, `/users/:id` shows a person and their songs, `/profile` edits your own, `/reports` shows administrators what people reported, `/embed/:id` is the player that other sites show in an iframe
 - `src/player` - Playback, and `NoteRoll`, which draws the notes of a song and lights them up as it plays
 - `src/components/ui` - Components of shadcn/ui
 - `src/lib/queries.ts` - Every call of the API from the pages

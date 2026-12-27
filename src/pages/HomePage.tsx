@@ -1,24 +1,72 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
-import { useMemo } from "react"
-import { Link } from "wouter"
+import { type ReactNode, useMemo } from "react"
+import { Link, useSearchParams } from "wouter"
 import { AuthorLink } from "@/components/AuthorLink"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
 import { SongList } from "@/components/SongList"
+import { SongSearch } from "@/components/SongSearch"
+import { SortTabs } from "@/components/SortTabs"
 import { Button } from "@/components/ui/button"
-import { type Song, songsQuery } from "@/lib/queries"
+import { SORTS, type Song, type SongFilter, songsQuery } from "@/lib/queries"
 import { useLocalization } from "@/localize/useLocalization"
 import { NoteRoll } from "@/player/NoteRoll"
 
+/** From the address, so that going back and sharing it work */
+const useSongFilter = (): SongFilter => {
+  const [params] = useSearchParams()
+  const q = params.get("q")?.trim()
+  const tag = params.get("tag")?.trim()
+  if (q) {
+    return { q }
+  }
+  return tag
+    ? { tag }
+    : { sort: SORTS.find((sort) => sort === params.get("sort")) ?? "newest" }
+}
+
 export function HomePage() {
   const localized = useLocalization()
-  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetching } =
-    useInfiniteQuery(songsQuery)
-  const songs = useMemo(
-    () => data?.pages.flatMap((page) => page.songs) ?? [],
-    [data],
+  const filter = useSongFilter()
+  const title =
+    "sort" in filter
+      ? localized[`sort-${filter.sort}`]
+      : "tag" in filter
+        ? `${localized.tag}: ${filter.tag}`
+        : `${localized["search-results"]}: ${filter.q}`
+
+  return (
+    <>
+      <title>{`${title} - signal`}</title>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:pt-2">
+        <SortTabs current={"sort" in filter ? filter.sort : null} />
+        <SongSearch q={"q" in filter ? filter.q : ""} />
+      </div>
+      <h1
+        className={
+          "sort" in filter
+            ? "sr-only"
+            : "wrap-anywhere mt-8 mb-3 font-semibold text-xl"
+        }
+      >
+        {title}
+      </h1>
+      <Songs filter={filter} />
+    </>
   )
-  const [newest] = songs
+}
+
+function Songs({ filter }: { filter: SongFilter }): ReactNode {
+  const localized = useLocalization()
+  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetching } =
+    useInfiniteQuery(songsQuery(filter))
+  const songs = useMemo(() => {
+    const all = data?.pages.flatMap((page) => page.songs) ?? []
+    // A song can move to the next page when it is played in the meantime
+    return [...new Map(all.map((song) => [song.id, song])).values()]
+  }, [data])
+  const [first] = songs
+  const isNewest = "sort" in filter && filter.sort === "newest"
 
   if (isError && data === undefined) {
     return (
@@ -30,20 +78,23 @@ export function HomePage() {
   if (data === undefined) {
     return <div aria-busy="true" />
   }
-  if (newest === undefined) {
-    return <Message title={localized["no-songs"]} />
+  if (first === undefined) {
+    return (
+      <Message title={localized[isNewest ? "no-songs" : "no-songs-found"]} />
+    )
   }
 
   return (
     <>
-      <title>{`${localized["recent-songs"]} - signal`}</title>
-      <NewestSong song={newest} queue={songs} />
-      <h1 className="mt-12 mb-3 font-semibold text-xl">
-        {localized["recent-songs"]}
-      </h1>
+      {"sort" in filter && (
+        <div className="mb-8">
+          <FirstSong song={first} queue={songs} />
+        </div>
+      )}
       <SongList
         songs={songs}
-        groupAuthors
+        groupAuthors={isNewest}
+        isRanking={"sort" in filter && !isNewest}
         hasNextPage={hasNextPage}
         isFetching={isFetching}
         fetchNextPage={fetchNextPage}
@@ -52,7 +103,7 @@ export function HomePage() {
   )
 }
 
-function NewestSong({ song, queue }: { song: Song; queue: readonly Song[] }) {
+function FirstSong({ song, queue }: { song: Song; queue: readonly Song[] }) {
   const localized = useLocalization()
   return (
     <div className="overflow-hidden rounded-xl bg-sunken">
