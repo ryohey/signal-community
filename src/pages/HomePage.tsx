@@ -43,6 +43,7 @@ export function HomePage() {
       </h1>
       <SongList
         songs={songs}
+        groupAuthors
         hasNextPage={hasNextPage}
         isFetching={isFetching}
         fetchNextPage={fetchNextPage}
