@@ -13,20 +13,28 @@ export class ApiError extends Error {
   }
 }
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      // The answer to a wrong address or a private song stays the same
-      retry: (count, error) =>
-        count < 2 && !(error instanceof ApiError && error.status < 500),
+export const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        // The answer to a wrong address or a private song stays the same
+        retry: (count, error) =>
+          count < 2 && !(error instanceof ApiError && error.status < 500),
+      },
     },
-  },
-})
+  })
+
+/** Only for the browser. The server needs a new one for every page. */
+export const queryClient = createQueryClient()
 
 export const SORTS = ["newest", "popular-month", "popular"] as const
 
 export type Sort = (typeof SORTS)[number]
+
+/** From an address, where people can write anything */
+export const parseSort = (value: string | null): Sort =>
+  SORTS.find((sort) => sort === value) ?? "newest"
 
 /** Public songs in some order, or those of a tag or a search, newest first */
 export type SongFilter = { sort: Sort } | { tag: string } | { q: string }
@@ -102,6 +110,16 @@ export const songQuery = (id: string) =>
 export type Song = Awaited<
   ReturnType<NonNullable<ReturnType<typeof songQuery>["queryFn"]>>
 >
+
+export type User = Awaited<
+  ReturnType<NonNullable<ReturnType<typeof userQuery>["queryFn"]>>
+>
+
+/** A part of a list */
+export interface SongsPage {
+  songs: Song[]
+  nextCursor: string | null
+}
 
 /** Only for the author of the song */
 export const saveDetails = async (

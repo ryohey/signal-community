@@ -26,4 +26,9 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-export const useAccount = () => useSyncExternalStore(subscribe, () => account)
+export const useAccount = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => account,
+    () => undefined,
+  )

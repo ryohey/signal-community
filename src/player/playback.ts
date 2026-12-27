@@ -52,7 +52,11 @@ const subscribe = (listener: () => void) => {
 
 /** Re-renders only when the selected value changes */
 export const usePlayback = <T>(selector: (state: PlaybackState) => T): T =>
-  useSyncExternalStore(subscribe, () => selector(state))
+  useSyncExternalStore(
+    subscribe,
+    () => selector(state),
+    () => selector(state),
+  )
 
 /** Seconds. Read it in animation frames, because it changes all the time. */
 export const getCurrentTime = () =>

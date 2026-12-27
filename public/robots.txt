@@ -1,0 +1,5 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://signalmidi.app/community-sitemap.xml
+Sitemap: https://signalmidi.app/sitemap-landing.xml

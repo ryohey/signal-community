@@ -22,6 +22,19 @@ export function EmbedDialog({
   children: ReactNode
 }) {
   const localized = useLocalization()
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent closeLabel={localized.close} className="sm:max-w-xl">
+        <EmbedForm song={song} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Only rendered while the dialog is open, so never by the server */
+function EmbedForm({ song }: { song: Song }) {
+  const localized = useLocalization()
   const { origin } = window.location
   const code = getEmbedCode(song, origin)
 
@@ -31,28 +44,25 @@ export function EmbedDialog({
   }
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent closeLabel={localized.close} className="sm:max-w-xl">
-        <DialogTitle>{localized.embed}</DialogTitle>
-        <DialogDescription>{localized["embed-hint"]}</DialogDescription>
-        <iframe
-          src={getEmbedUrl(song, origin)}
-          title={song.name || localized["untitled-song"]}
-          height={EMBED_HEIGHT}
-          className="w-full rounded-xl"
-        />
-        <Textarea
-          readOnly
-          value={code}
-          aria-label={localized["embed-code"]}
-          onFocus={(e) => e.currentTarget.select()}
-          className="break-all font-mono"
-        />
-        <Button onClick={copy} className="justify-self-start">
-          {localized["copy-code"]}
-        </Button>
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogTitle>{localized.embed}</DialogTitle>
+      <DialogDescription>{localized["embed-hint"]}</DialogDescription>
+      <iframe
+        src={getEmbedUrl(song, origin)}
+        title={song.name || localized["untitled-song"]}
+        height={EMBED_HEIGHT}
+        className="w-full rounded-xl"
+      />
+      <Textarea
+        readOnly
+        value={code}
+        aria-label={localized["embed-code"]}
+        onFocus={(e) => e.currentTarget.select()}
+        className="break-all font-mono"
+      />
+      <Button onClick={copy} className="justify-self-start">
+        {localized["copy-code"]}
+      </Button>
+    </>
   )
 }

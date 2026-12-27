@@ -19,6 +19,7 @@ import { PlayCount } from "@/components/PlayCount"
 import { ReportDialog } from "@/components/ReportDialog"
 import { SignInDialog } from "@/components/SignInDialog"
 import { Button } from "@/components/ui/button"
+import { SongHead } from "@/head/PageHead"
 import { useAccount } from "@/lib/account"
 import { downloadFile } from "@/lib/downloadFile"
 import { getEditUrl } from "@/lib/editUrl"
@@ -39,9 +40,7 @@ export function SongPage({ id }: { id: string }) {
   const localized = useLocalization()
   const { data: song, error, refetch } = useQuery(songQuery(id))
 
-  if (song !== undefined) {
-    return <SongDetail song={song} />
-  }
+  // First, because the server can still have a song that became private
   if (error instanceof ApiError && error.status === 404) {
     return (
       <Message
@@ -53,6 +52,9 @@ export function SongPage({ id }: { id: string }) {
         </Button>
       </Message>
     )
+  }
+  if (song !== undefined) {
+    return <SongDetail song={song} />
   }
   if (error !== null) {
     return (
@@ -91,7 +93,7 @@ function SongDetail({ song }: { song: Song }) {
 
   return (
     <article>
-      <title>{`${name} - signal`}</title>
+      <SongHead song={song} />
       <div className="flex items-center gap-4 pt-4 sm:gap-6 sm:pt-8">
         <PlayButton
           song={song}
