@@ -2,12 +2,24 @@ import { Toaster } from "sonner"
 import { Redirect, Route, Switch } from "wouter"
 import { Header } from "./components/Header"
 import { PlayerBar } from "./components/PlayerBar"
+import { EmbedPage } from "./pages/EmbedPage"
 import { HomePage } from "./pages/HomePage"
 import { ProfilePage } from "./pages/ProfilePage"
 import { SongPage } from "./pages/SongPage"
 import { UserPage } from "./pages/UserPage"
 
 export function App() {
+  return (
+    <Switch>
+      <Route path="/embed/:id">{({ id }) => <EmbedPage id={id} />}</Route>
+      <Route>
+        <Site />
+      </Route>
+    </Switch>
+  )
+}
+
+function Site() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />

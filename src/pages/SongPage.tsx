@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { DownloadIcon, LinkIcon, PencilIcon } from "lucide-react"
+import { CodeIcon, DownloadIcon, LinkIcon, PencilIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Link } from "wouter"
 import { AuthorLink } from "@/components/AuthorLink"
+import { EmbedDialog } from "@/components/EmbedDialog"
 import { Message } from "@/components/Message"
 import { PlayButton } from "@/components/PlayButton"
 import { PlayCount } from "@/components/PlayCount"
@@ -113,10 +114,18 @@ function SongDetail({ song }: { song: Song }) {
           {localized.download}
         </Button>
         {song.isPublic && (
-          <Button variant="outline" onClick={copyLink}>
-            <LinkIcon />
-            {localized["copy-link"]}
-          </Button>
+          <>
+            <Button variant="outline" onClick={copyLink}>
+              <LinkIcon />
+              {localized["copy-link"]}
+            </Button>
+            <EmbedDialog song={song}>
+              <Button variant="outline">
+                <CodeIcon />
+                {localized.embed}
+              </Button>
+            </EmbedDialog>
+          </>
         )}
       </div>
       <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm [&_dt]:text-muted-foreground">
