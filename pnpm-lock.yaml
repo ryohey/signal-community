@@ -12,8 +12,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       '@signal-app/api':
-        specifier: ^0.2.0
-        version: 0.2.0(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.108.9
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -1736,8 +1736,8 @@ packages:
     engines: {node: '>= 8.0.0'}
     hasBin: true
 
-  '@signal-app/api@0.2.0':
-    resolution: {integrity: sha512-WFxQIOM7er15nbgp2ISsY/ipdlSGmQpavkphAwJO3kvtsAA44z0wGKR0AXHeoyzJz/TpTngV3rraouuSWxYm4A==}
+  '@signal-app/api@0.5.0':
+    resolution: {integrity: sha512-9eNNH1XDg+H4FgO6oPqU5MGPsDqb8zyzL4VRkC86vidO+ZBzjBTff+tMoyocrz/qfuLkGg8zbUkQ9HCu3EVoTQ==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -4272,7 +4272,7 @@ snapshots:
       fflate: 0.7.5
       string.prototype.codepointat: 0.2.1
 
-  '@signal-app/api@0.2.0(@types/react@19.3.4)(react@19.3.1)':
+  '@signal-app/api@0.5.0(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
       firebase: 13.5.1(@types/react@19.3.4)(react@19.3.1)
     transitivePeerDependencies:
