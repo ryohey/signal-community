@@ -9,6 +9,8 @@
   "preview_urls": true,
   // Keeps the pages as long as their headers say, without running the Worker.
   "cache": { "enabled": true },
+  // Errors, and the CPU time of each request, in the dashboard of Cloudflare.
+  "observability": { "enabled": true },
   // Files of the build are answered without running the Worker.
   "assets": {
     "directory": "./dist",
