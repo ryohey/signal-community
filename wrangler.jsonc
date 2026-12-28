@@ -4,24 +4,7 @@
   "main": "src/server/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "routes": [
-    { "pattern": "signalmidi.app/home*", "zone_name": "signalmidi.app" },
-    { "pattern": "signalmidi.app/songs*", "zone_name": "signalmidi.app" },
-    { "pattern": "signalmidi.app/users*", "zone_name": "signalmidi.app" },
-    { "pattern": "signalmidi.app/profile*", "zone_name": "signalmidi.app" },
-    { "pattern": "signalmidi.app/reports*", "zone_name": "signalmidi.app" },
-    { "pattern": "signalmidi.app/embed*", "zone_name": "signalmidi.app" },
-    {
-      "pattern": "signalmidi.app/community-assets/*",
-      "zone_name": "signalmidi.app"
-    },
-    {
-      "pattern": "signalmidi.app/community-sitemap.xml",
-      "zone_name": "signalmidi.app"
-    },
-    { "pattern": "signalmidi.app/robots.txt", "zone_name": "signalmidi.app" }
-  ],
-  // Off by default with a route. The previews need them too.
+  // The routes of signalmidi.app follow once this has been checked on workers.dev.
   "workers_dev": true,
   "preview_urls": true,
   // Keeps the pages as long as their headers say, without running the Worker.
@@ -32,9 +15,8 @@
     "html_handling": "none"
   },
   "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" },
-  // Previews do not take over the cache and the variables above.
+  // Previews do not take over the variables above.
   "previews": {
-    "cache": { "enabled": true },
     "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" }
   },
   "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }]
