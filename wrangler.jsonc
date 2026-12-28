@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "signal-community",
+  "main": "src/server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The routes of signalmidi.app follow once this has been checked on workers.dev.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Keeps the pages as long as their headers say, without running the Worker.
+  "cache": { "enabled": true },
+  // Files of the build are answered without running the Worker.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "none"
+  },
+  "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" },
+  // Previews do not take over the variables above.
+  "previews": {
+    "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" }
+  },
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }]
+}

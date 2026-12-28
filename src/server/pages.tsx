@@ -17,14 +17,14 @@ import {
 } from "@/lib/queries"
 import { LocalizationContext } from "@/localize/useLocalization"
 import {
+  CACHE_HEADER,
   fetchPublicSong,
   fetchPublicSongs,
   fetchPublicSongsOfUser,
   fetchUser,
-  getId,
 } from "./publicApi"
 
-// The functions in /api answer with these pages. They use the components of the
+// The Worker answers with these pages, see answer.ts. They use the components of the
 // browser, as someone sees them who did not sign in, so that search engines can
 // read the pages. main.tsx renders them once more, with the data from here.
 
@@ -101,15 +101,14 @@ const respond = async (
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=0, must-revalidate",
-      ...(page !== null && { "Vercel-CDN-Cache-Control": page.maxAge }),
+      ...(page !== null && { [CACHE_HEADER]: page.maxAge }),
       ...(page?.isIndexed === false && { "X-Robots-Tag": "noindex" }),
     },
   })
 }
 
-export const getSongPage = (template: string, request: Request) =>
+export const getSongPage = (template: string, id: string | null) =>
   respond(template, async () => {
-    const id = getId(request)
     const song = id === null ? null : await fetchPublicSong(id)
     if (song === null) {
       return null
@@ -122,9 +121,8 @@ export const getSongPage = (template: string, request: Request) =>
     }
   })
 
-export const getUserPage = (template: string, request: Request) =>
+export const getUserPage = (template: string, id: string | null) =>
   respond(template, async () => {
-    const id = getId(request)
     const [user, page] =
       id === null
         ? []
@@ -147,9 +145,9 @@ export const getUserPage = (template: string, request: Request) =>
   })
 
 /** The lists that everyone can open. Searches and tags are not rendered here. */
-export const getHomePage = (template: string, request: Request) =>
+export const getHomePage = (template: string, sortName: string | null) =>
   respond(template, async () => {
-    const sort = parseSort(new URL(request.url).searchParams.get("sort"))
+    const sort = parseSort(sortName)
     const page = await fetchPublicSongs(sort)
     if (page === null) {
       throw new Error("The API has no list of songs")

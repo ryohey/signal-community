@@ -34,7 +34,7 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
         ? { output: { entryFileNames: "[name].mjs" } }
         : {},
     },
-    // Only the files of the build are added to the functions, no packages
+    // Wrangler cannot read all that Vite can, so nothing is left for it to find
     ssr: { noExternal: true },
     resolve: {
       alias: {

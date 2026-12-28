@@ -1,14 +1,15 @@
 import { ImageResponse } from "@vercel/og"
-import { LOGO_LETTERS } from "../src/components/logoLetters.js"
-import { CARD_SIZE, getSongTitle } from "../src/head/describe.js"
-import type { Song } from "../src/lib/queries"
-import { layoutNotes } from "../src/player/layoutNotes.js"
-import { readNotes, type SongNotes } from "../src/player/readNotes.js"
-import {
-  fetchPublicMidi,
-  fetchPublicSong,
-  getId,
-} from "../src/server/publicApi.js"
+import { LOGO_LETTERS } from "@/components/logoLetters"
+import { CARD_SIZE, getSongTitle } from "@/head/describe"
+import type { Song } from "@/lib/queries"
+import { layoutNotes } from "@/player/layoutNotes"
+import { readNotes, type SongNotes } from "@/player/readNotes"
+// @vercel/og would load its font from an address, which a Worker does not have
+import fontFile from "../../node_modules/@vercel/og/dist/Geist-Regular.ttf"
+import { CACHE_HEADER, fetchPublicMidi, fetchPublicSong } from "./publicApi"
+
+// Its data, see wrangler.jsonc. For Vite it would be an address.
+const font = fontFile as unknown as ArrayBuffer
 
 const PADDING = 64
 const NOTES_SIZE = { width: CARD_SIZE.width - PADDING * 2, height: 260 }
@@ -114,24 +115,23 @@ const fetchNotes = async (id: string): Promise<SongNotes | null> => {
 }
 
 /** The picture that other sites show when someone posts a song */
-export async function GET(request: Request) {
-  const id = getId(request)
+export const getSongCard = async (id: string | null) => {
   const song = id === null ? null : await fetchPublicSong(id)
   if (id === null || song === null) {
     return new Response("Not found", { status: 404 })
   }
   const notes = await fetchNotes(id)
 
-  const image = new ImageResponse(
-    <SongCard song={song} notes={notes} />,
-    CARD_SIZE,
-  )
+  const image = new ImageResponse(<SongCard song={song} notes={notes} />, {
+    ...CARD_SIZE,
+    fonts: [{ name: "geist", data: font, weight: 400, style: "normal" }],
+  })
   // Drawn before the answer starts, so that a failure is not half a picture
   return new Response(await image.arrayBuffer(), {
     headers: {
       "Content-Type": "image/png",
       "Cache-Control": "public, max-age=300",
-      "Vercel-CDN-Cache-Control": "max-age=300",
+      [CACHE_HEADER]: "max-age=300",
     },
   })
 }

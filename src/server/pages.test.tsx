@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { Song } from "@/lib/queries"
 import { getHomePage, getSongPage, getUserPage } from "./pages"
+import { CACHE_HEADER } from "./publicApi"
 
 vi.mock("@signal-app/api", () => import("./noClient"))
 
@@ -47,15 +48,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const request = (query: string) => new Request(`https://localhost/api?${query}`)
-
 test("a song can be read without JavaScript", async () => {
   answers["/songs/abc"] = {
     ...song,
     description: "For the piano\nhttps://example.com",
     tags: ["calm"],
   }
-  const res = await getSongPage(TEMPLATE, request("id=abc"))
+  const res = await getSongPage(TEMPLATE, "abc")
   expect(res.status).toBe(200)
   const html = await res.text()
   const [head = "", body = ""] = html.split("</head>")
@@ -93,8 +92,8 @@ test("does not let people add HTML", async () => {
     nextCursor: null,
   }
   for (const [res, scripts] of [
-    [await getSongPage(TEMPLATE, request("id=abc")), 2],
-    [await getUserPage(TEMPLATE, request("id=ann")), 2],
+    [await getSongPage(TEMPLATE, "abc"), 2],
+    [await getUserPage(TEMPLATE, "ann"), 2],
   ] as const) {
     expect(res.status).toBe(200)
     const html = await res.text()
@@ -117,12 +116,12 @@ test("a list leads to the songs and has one address per order", async () => {
   answers["/songs?sort=newest"] = { songs: [song], nextCursor: null }
   answers["/songs?sort=popular"] = { songs: [song], nextCursor: null }
 
-  const newest = await getHomePage(TEMPLATE, request("sort=nonsense"))
+  const newest = await getHomePage(TEMPLATE, "nonsense")
   const html = await newest.text()
   expect(html).toContain('rel="canonical" href="https://signalmidi.app/home"')
   expect(html).toContain('href="/songs/abc"')
 
-  const popular = await getHomePage(TEMPLATE, request("sort=popular"))
+  const popular = await getHomePage(TEMPLATE, "popular")
   expect(await popular.text()).toContain(
     'rel="canonical" href="https://signalmidi.app/home?sort=popular"',
   )
@@ -134,20 +133,20 @@ test("only people with public songs are in search engines", async () => {
   answers["/users/bob"] = { id: "bob", name: "Bob", bio: "" }
   answers["/users/bob/songs"] = { songs: [], nextCursor: null }
 
-  const ann = await getUserPage(TEMPLATE, request("id=ann"))
+  const ann = await getUserPage(TEMPLATE, "ann")
   expect(ann.headers.get("X-Robots-Tag")).toBeNull()
   expect(await ann.text()).toContain('href="/songs/abc"')
-  const bob = await getUserPage(TEMPLATE, request("id=bob"))
+  const bob = await getUserPage(TEMPLATE, "bob")
   expect(bob.status).toBe(200)
   expect(bob.headers.get("X-Robots-Tag")).toBe("noindex")
 })
 
-test.each(["id=none", "id=../x", ""])(
+test.each(["none", null])(
   "a missing song is a 404 with a page that still works (%s)",
-  async (query) => {
-    const res = await getSongPage(TEMPLATE, request(query))
+  async (id) => {
+    const res = await getSongPage(TEMPLATE, id)
     expect(res.status).toBe(404)
-    expect(res.headers.get("Vercel-CDN-Cache-Control")).toBeNull()
+    expect(res.headers.get(CACHE_HEADER)).toBeNull()
     expect(await res.text()).toBe(TEMPLATE)
   },
 )
@@ -161,9 +160,9 @@ test("the page still works while the API does not", async () => {
     },
   ]) {
     vi.stubGlobal("fetch", answer)
-    const res = await getHomePage(TEMPLATE, request(""))
+    const res = await getHomePage(TEMPLATE, null)
     expect(res.status).toBe(503)
-    expect(res.headers.get("Vercel-CDN-Cache-Control")).toBeNull()
+    expect(res.headers.get(CACHE_HEADER)).toBeNull()
     expect(await res.text()).toBe(TEMPLATE)
   }
 })
