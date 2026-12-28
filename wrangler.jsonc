@@ -32,8 +32,9 @@
     "html_handling": "none"
   },
   "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" },
-  // Previews do not take over the variables above.
+  // Previews do not take over the cache and the variables above.
   "previews": {
+    "cache": { "enabled": true },
     "vars": { "FIREBASE_PROJECT_ID": "signal-9546d" }
   },
   "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }]
