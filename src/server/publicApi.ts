@@ -1,5 +1,8 @@
 import type { Song, SongsPage, Sort, User } from "../lib/queries"
 
+/** How long Cloudflare keeps an answer. Browsers follow Cache-Control. */
+export const CACHE_HEADER = "Cloudflare-CDN-Cache-Control"
+
 /** Longer than a cold start of the API usually takes */
 const TIMEOUT = 5000
 
@@ -23,12 +26,6 @@ const fetchApi = async (path: string, timeout = TIMEOUT) => {
 const fetchJson = async <T>(path: string, timeout?: number) => {
   const res = await fetchApi(path, timeout)
   return res === null ? null : ((await res.json()) as T)
-}
-
-/** From the address that vercel.json rewrites to. Null when it is no ID. */
-export const getId = (request: Request) => {
-  const id = new URL(request.url).searchParams.get("id")
-  return id !== null && /^[\w-]+$/.test(id) ? id : null
 }
 
 /** Null for songs that do not exist or are private, as nobody is signed in */

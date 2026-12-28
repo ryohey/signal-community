@@ -1,5 +1,5 @@
-import { ORIGIN } from "../head/describe.js"
-import type { SitemapEntry } from "./publicApi"
+import { ORIGIN } from "@/head/describe"
+import { CACHE_HEADER, fetchSitemap, type SitemapEntry } from "./publicApi"
 
 /** IDs only have characters that need no escaping, all others are left out */
 const isId = ({ id }: SitemapEntry) => /^[\w-]+$/.test(id)
@@ -33,4 +33,24 @@ export const createSitemap = ({
 ${urls.join("\n")}
 </urlset>
 `
+}
+
+/** Every page that search engines should know about */
+export const getSitemap = async () => {
+  try {
+    const sitemap = await fetchSitemap()
+    if (sitemap === null) {
+      throw new Error("The API has no sitemap")
+    }
+    return new Response(createSitemap(sitemap), {
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        [CACHE_HEADER]: "max-age=3600",
+      },
+    })
+  } catch (e) {
+    console.error(e)
+    return new Response("The sitemap could not be loaded", { status: 503 })
+  }
 }
