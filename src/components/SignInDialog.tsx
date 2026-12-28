@@ -22,13 +22,11 @@ export function SignInDialog({ children }: { children: ReactNode }) {
   const localized = useLocalization()
   const [error, setError] = useState<string | null>(null)
 
-  const [isReady, setIsReady] = useState(false)
-
-  const onOpenChange = async (isOpen: boolean) => {
+  const onOpenChange = (isOpen: boolean) => {
     setError(null)
     if (isOpen) {
-      await auth.prepareSignIn()
-      setIsReady(true)
+      // Otherwise the window stays empty for longer after the click
+      auth.prepareSignIn()
     }
   }
 
@@ -57,7 +55,6 @@ export function SignInDialog({ children }: { children: ReactNode }) {
               key={provider}
               variant="outline"
               className="h-11"
-              disabled={!isReady}
               onClick={() => signIn(provider)}
             >
               {localized[`continue-${provider}`]}
