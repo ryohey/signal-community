@@ -41,8 +41,6 @@ A Cloudflare Worker, `signal-community`. The routes in `wrangler.jsonc` are the 
 
 The Worker needs the paid plan of Cloudflare: rendering a page or a picture takes more than the 10 ms of CPU time that the free plan allows. With `cache` in `wrangler.jsonc`, all requests count, those for files too.
 
-The Vercel project from before gets no more deployments (`vercel.json`). Its last one can take over again: without the routes, the Worker of the signal repository forwards there.
-
 ## Pages for search engines
 
 `pnpm build` builds the pages twice: for the browser into `dist`, and for the Worker into `dist-server`. The Worker gets the data from the API, renders the same components to HTML, and adds the data as JSON. The browser renders the page once more with this data, in the language of the person, and then asks the API for newer data.
