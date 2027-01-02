@@ -51,6 +51,10 @@ The Worker needs the paid plan of Cloudflare: rendering a page or a picture take
 - Searches, tags, `/embed`, `/profile`, `/reports` and people without public songs are not for search engines (`X-Robots-Tag: noindex`, most of it in `answer.ts`).
 - `public/robots.txt` is the one of the whole domain. Sitemaps of the other parts of the site belong there too, one `Sitemap:` line each.
 
+## Analytics
+
+`src/lib/analytics.ts` counts visits with Google Analytics, in the same property as the landing page and the editor. Changes of the page without loading are counted by "Page changes based on browser history events", a setting of the property under "Enhanced measurement". Not counted: previews, `/embed`, and private songs, which only their owner can open.
+
 ## Playback
 
 `SongPlayer` plays MIDI files with the sequencer of `spessasynth_lib`. The first song creates the audio engine and loads the SoundFont, because browsers only allow sound after a click.

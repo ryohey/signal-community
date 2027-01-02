@@ -21,6 +21,7 @@ import { SignInDialog } from "@/components/SignInDialog"
 import { Button } from "@/components/ui/button"
 import { SongHead } from "@/head/PageHead"
 import { useAccount } from "@/lib/account"
+import { usePauseAnalytics } from "@/lib/analytics"
 import { downloadFile } from "@/lib/downloadFile"
 import { getEditUrl } from "@/lib/editUrl"
 import { formatDate, formatDuration, toFileName } from "@/lib/format"
@@ -73,6 +74,7 @@ function SongDetail({ song }: { song: Song }) {
   const { data: isAdmin } = useQuery(isAdminQuery(account?.id))
   const isOwn = account?.id === song.author.id
   const name = song.name || localized["untitled-song"]
+  usePauseAnalytics(!song.isPublic)
 
   const download = async () => {
     try {

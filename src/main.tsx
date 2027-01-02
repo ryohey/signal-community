@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
+import { startAnalytics } from "./lib/analytics"
 import { readPageData, removeServerHead } from "./lib/pageData"
 import { queryClient } from "./lib/queries"
 import "./index.css"
@@ -24,3 +25,5 @@ createRoot(root).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+startAnalytics()
